@@ -184,6 +184,10 @@ static const struct snd_kcontrol_new memif_ul2_ch1_mix[] = {
 				    I_DL1_CH1, 1, 0),
 	SOC_DAPM_SINGLE_AUTODISABLE("DL2_CH1", AFE_CONN5,
 				    I_DL2_CH1, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_1_CAP_CH1", AFE_CONN5,
+				    I_PCM_1_CAP_CH1, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_2_CAP_CH1", AFE_CONN5,
+				    I_PCM_2_CAP_CH1, 1, 0),
 };
 
 static const struct snd_kcontrol_new memif_ul2_ch2_mix[] = {
@@ -193,6 +197,14 @@ static const struct snd_kcontrol_new memif_ul2_ch2_mix[] = {
 				    I_DL1_CH2, 1, 0),
 	SOC_DAPM_SINGLE_AUTODISABLE("DL2_CH2", AFE_CONN6,
 				    I_DL2_CH2, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_1_CAP_CH1", AFE_CONN6,
+				    I_PCM_1_CAP_CH1, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_2_CAP_CH1", AFE_CONN6,
+				    I_PCM_2_CAP_CH1, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_1_CAP_CH2", AFE_CONN6,
+				    I_PCM_1_CAP_CH2, 1, 0),
+	SOC_DAPM_SINGLE_AUTODISABLE("PCM_2_CAP_CH2", AFE_CONN6,
+				    I_PCM_2_CAP_CH2, 1, 0),
 };
 
 static const struct snd_soc_dapm_widget mt6765_memif_widgets[] = {
@@ -222,6 +234,13 @@ static const struct snd_soc_dapm_route mt6765_memif_routes[] = {
 	{"UL2_CH2", "DL1_CH2", "DL1"},
 	{"UL2_CH1", "DL2_CH1", "DL2"},
 	{"UL2_CH2", "DL2_CH2", "DL2"},
+	/* the modem's downlink to a capture memif: a call heard elsewhere than the codec */
+	{"UL2_CH1", "PCM_1_CAP_CH1", "PCM 1 Capture"},
+	{"UL2_CH2", "PCM_1_CAP_CH1", "PCM 1 Capture"},
+	{"UL2_CH2", "PCM_1_CAP_CH2", "PCM 1 Capture"},
+	{"UL2_CH1", "PCM_2_CAP_CH1", "PCM 2 Capture"},
+	{"UL2_CH2", "PCM_2_CAP_CH1", "PCM 2 Capture"},
+	{"UL2_CH2", "PCM_2_CAP_CH2", "PCM 2 Capture"},
 };
 
 static const struct snd_soc_component_driver mt6765_afe_pcm_dai_component = {
@@ -520,6 +539,8 @@ static int mt6765_dai_memif_register(struct mtk_base_afe *afe)
 typedef int (*dai_register_cb)(struct mtk_base_afe *);
 static const dai_register_cb dai_register_cbs[] = {
 	mt6765_dai_adda_register,
+	mt6765_dai_pcm_register,
+	mt6765_dai_hostless_register,
 	mt6765_dai_memif_register,
 };
 

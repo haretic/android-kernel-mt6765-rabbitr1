@@ -92,6 +92,19 @@ SND_SOC_DAILINK_DEFS(capture2,
 		     DAILINK_COMP_ARRAY(COMP_CPU("UL2")),
 		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
 		     DAILINK_COMP_ARRAY(COMP_EMPTY()));
+/* No platform: the speech path has no memory interface, nothing to point at */
+SND_SOC_DAILINK_DEFS(hostless_speech,
+		     DAILINK_COMP_ARRAY(COMP_CPU("Hostless Speech DAI")),
+		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
+		     DAILINK_COMP_ARRAY(COMP_DUMMY()));
+SND_SOC_DAILINK_DEFS(pcm1,
+		     DAILINK_COMP_ARRAY(COMP_CPU("PCM 1")),
+		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
+		     DAILINK_COMP_ARRAY(COMP_EMPTY()));
+SND_SOC_DAILINK_DEFS(pcm2,
+		     DAILINK_COMP_ARRAY(COMP_CPU("PCM 2")),
+		     DAILINK_COMP_ARRAY(COMP_DUMMY()),
+		     DAILINK_COMP_ARRAY(COMP_EMPTY()));
 SND_SOC_DAILINK_DEFS(primary_codec,
 		     DAILINK_COMP_ARRAY(COMP_CPU("ADDA")),
 		     DAILINK_COMP_ARRAY(COMP_CODEC("mt6357-sound",
@@ -119,6 +132,23 @@ static struct snd_soc_dai_link mt6765_mt6357_dai_links[] = {
 	MT6765_FE_LINK("Playback_2", "Playback_2", playback, playback2),
 	MT6765_FE_LINK("Capture_1", "Capture_1", capture, capture1),
 	MT6765_FE_LINK("Capture_2", "Capture_2", capture, capture2),
+	/*
+	 * A call: started with no data, it holds the modem PCM and ADDA back
+	 * ends up for as long as it runs (device 4)
+	 */
+	{
+		.name = "Hostless_Speech",
+		.stream_name = "Hostless_Speech",
+		.trigger = {
+			SND_SOC_DPCM_TRIGGER_PRE,
+			SND_SOC_DPCM_TRIGGER_PRE
+		},
+		.dynamic = 1,
+		.dpcm_merged_rate = 1,
+		.ignore_suspend = 1,
+		.ignore_pmdown_time = 1,
+		SND_SOC_DAILINK_REG(hostless_speech),
+	},
 	/* Back End DAI links */
 	{
 		.name = "Primary Codec",
@@ -126,6 +156,18 @@ static struct snd_soc_dai_link mt6765_mt6357_dai_links[] = {
 		.ignore_suspend = 1,
 		.ops = &mt6765_mt6357_adda_ops,
 		SND_SOC_DAILINK_REG(primary_codec),
+	},
+	{
+		.name = "PCM 1",
+		.no_pcm = 1,
+		.ignore_suspend = 1,
+		SND_SOC_DAILINK_REG(pcm1),
+	},
+	{
+		.name = "PCM 2",
+		.no_pcm = 1,
+		.ignore_suspend = 1,
+		SND_SOC_DAILINK_REG(pcm2),
 	},
 };
 
