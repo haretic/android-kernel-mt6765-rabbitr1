@@ -140,7 +140,13 @@ static int mtk_dai_adda_hw_params(struct snd_pcm_substream *substream,
 		/* down-link gain on */
 		dl_src2_con0 |= 0x1 << 1;
 
-		regmap_write(afe->regmap, AFE_ADDA_DL_SRC2_CON0, dl_src2_con0);
+		/*
+		 * All but the enable bit, which is DAPM's: a call's path is
+		 * powered by its mixer switches, before this
+		 */
+		regmap_update_bits(afe->regmap, AFE_ADDA_DL_SRC2_CON0,
+				   (u32)~BIT(DL_2_SRC_ON_TMP_CTL_PRE_SFT),
+				   dl_src2_con0);
 		/* -0.3 dB, as the vendor driver applies to the audio path */
 		regmap_write(afe->regmap, AFE_ADDA_DL_SRC2_CON1, 0xf74f0000);
 
@@ -169,7 +175,10 @@ static int mtk_dai_adda_hw_params(struct snd_pcm_substream *substream,
 		regmap_write(afe->regmap, AFE_ADDA_IIR_COEF_08_07, 0x3FB80000);
 		regmap_write(afe->regmap, AFE_ADDA_IIR_COEF_10_09, 0x0000C048);
 
-		regmap_write(afe->regmap, AFE_ADDA_UL_SRC_CON0, ul_src_con0);
+		/* All but the enable bit, as above */
+		regmap_update_bits(afe->regmap, AFE_ADDA_UL_SRC_CON0,
+				   (u32)~BIT(UL_SRC_ON_TMP_CTL_SFT),
+				   ul_src_con0);
 
 		/* mtkaif_rxif_data_mode = 0, amic */
 		regmap_update_bits(afe->regmap, AFE_ADDA_MTKAIF_RX_CFG0, 0x1, 0x0);
